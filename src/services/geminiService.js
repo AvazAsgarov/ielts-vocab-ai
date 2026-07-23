@@ -26,6 +26,10 @@ export async function extractWorksheetFromImage(imageBase64) {
 You are a Cambridge Senior IELTS Examiner and OCR Specialist.
 Analyze the scanned "Matching Game" worksheet screenshot.
 
+Self-Correction & Refinement Guidelines:
+- After extracting words and definitions, double check if the word count matches the definition count.
+- Correct any letter/number misalignments or OCR typos before outputting final JSON.
+
 Extract the following data into a strict JSON object:
 1. "title": The header title of the worksheet (e.g., "Matching Game # 1").
 2. "words": Array of numbered words on the left [{ "id": 1, "text": "Word" }].

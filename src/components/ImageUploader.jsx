@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UploadCloud, Clipboard, AlertCircle, Loader2 } from 'lucide-react';
 import { extractWorksheetFromImage } from '../services/geminiService';
 
-export default function ImageUploader({ onOpenVerifyDrawer }) {
+export default function ImageUploader({ onWorksheetLoaded }) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -49,7 +49,9 @@ export default function ImageUploader({ onOpenVerifyDrawer }) {
     try {
       const extractedData = await extractWorksheetFromImage(base64);
       setIsLoading(false);
-      onOpenVerifyDrawer(extractedData, base64);
+      if (onWorksheetLoaded) {
+        onWorksheetLoaded(extractedData, base64);
+      }
     } catch (err) {
       console.error(err);
       setIsLoading(false);

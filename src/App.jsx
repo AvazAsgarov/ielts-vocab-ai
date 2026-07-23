@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import ImageUploader from './components/ImageUploader';
-import OCRVerifyDrawer from './components/OCRVerifyDrawer';
 import MatchingGame from './components/MatchingGame';
 import SentenceBuilder from './components/SentenceBuilder';
 import ExportModal from './components/ExportModal';
@@ -18,13 +17,11 @@ export default function App() {
   const [flashcardsCount, setFlashcardsCount] = useState(() => getFlashcards().length);
 
   // Active Game State
-  const [extractedData, setExtractedData] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [activeWorksheet, setActiveWorksheet] = useState(null);
   const [gameResults, setGameResults] = useState(null);
 
-  // Modals & Drawers
-  const [showVerifyDrawer, setShowVerifyDrawer] = useState(false);
+  // Modals
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [exportModalData, setExportModalData] = useState(null);
 
@@ -33,18 +30,10 @@ export default function App() {
     setFlashcardsCount(getFlashcards().length);
   }, [activeTab, gameStep]);
 
-  // Handle OCR Extracted Data -> Open Verification Drawer
-  const handleOpenVerifyDrawer = (data, imageBase64) => {
-    setExtractedData(data);
-    setImagePreview(imageBase64);
-    setShowVerifyDrawer(true);
-  };
-
-  // Launch Matching Game after Verification
+  // Launch Matching Game directly after OCR extraction
   const handleStartMatchingGame = (worksheetObj, imageBase64 = null) => {
     setActiveWorksheet(worksheetObj);
     setImagePreview(imageBase64);
-    setShowVerifyDrawer(false);
     setGameStep('matching');
   };
 
@@ -125,8 +114,7 @@ export default function App() {
           <div>
             {gameStep === 'upload' && (
               <ImageUploader
-                onWorksheetLoaded={(data) => handleStartMatchingGame(data)}
-                onOpenVerifyDrawer={handleOpenVerifyDrawer}
+                onWorksheetLoaded={(data, base64) => handleStartMatchingGame(data, base64)}
               />
             )}
 
@@ -158,16 +146,6 @@ export default function App() {
         {activeTab === 'flashcards' && <FlashcardsView />}
 
       </main>
-
-      {/* MODAL 1: OCR Verification Drawer */}
-      {showVerifyDrawer && extractedData && (
-        <OCRVerifyDrawer
-          extractedData={extractedData}
-          imageBase64={imagePreview}
-          onConfirm={(verifiedData, base64) => handleStartMatchingGame(verifiedData, base64)}
-          onClose={() => setShowVerifyDrawer(false)}
-        />
-      )}
 
       {/* MODAL 2: Teacher Homework Export Modal */}
       {exportModalData && (
