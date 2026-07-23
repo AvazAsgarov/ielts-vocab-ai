@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/banner.png" alt="IELTS Vocab AI Banner" width="100%" style="border-radius: 16px;" />
+  <img src="public/banner.jpg" alt="IELTS Vocab AI Banner" width="100%" style="border-radius: 16px;" />
 </p>
 
 <h1 align="center">🎓 IELTS Vocab AI</h1>
