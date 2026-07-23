@@ -134,6 +134,7 @@ flowchart TD
 ### Prerequisites
 - Node.js (v18 or higher)
 - Gemini API Key ([Get a free key from Google AI Studio](https://aistudio.google.com/))
+- Google Cloud Text-to-Speech API Key
 
 ### Installation Steps
 
@@ -148,13 +149,20 @@ flowchart TD
    npm install
    ```
 
-3. **Start Development Server:**
+3. **Configure Environment Variables (Required):**
+   Copy `.env.example` to `.env` and insert your API keys:
+   ```bash
+   cp .env.example .env
+   ```
+   *Note: You can also configure or update your API keys dynamically inside the application UI via the **App Settings** modal.*
+
+4. **Start Development Server:**
    ```bash
    npm run dev
    ```
 
-4. **Configure API Key:**
-   Open `http://localhost:5173` in your browser. Click the **Settings** icon in the navbar to save your Gemini API Key.
+5. **Access Application:**
+   Open `http://localhost:5173` in your browser.
 
 ---
 

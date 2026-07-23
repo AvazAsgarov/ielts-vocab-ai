@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { Key, Volume2, Check, X, ShieldCheck, Loader2 } from 'lucide-react';
+import { Key, Volume2, Check, X, ShieldCheck, Loader2, Eye, EyeOff } from 'lucide-react';
 import { getApiKey, setApiKey, getTtsApiKey, setTtsApiKey, getSelectedModel, setSelectedModel, AVAILABLE_MODELS } from '../config/apiConfig';
 
 export default function SettingsModal({ onClose }) {
   const [apiKey, setKey] = useState(() => getApiKey());
   const [ttsApiKey, setTtsKey] = useState(() => getTtsApiKey());
   const [model, setModel] = useState(() => getSelectedModel());
+  
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
+  const [showTtsKey, setShowTtsKey] = useState(false);
+  
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
 
@@ -20,7 +24,14 @@ export default function SettingsModal({ onClose }) {
     setIsTesting(true);
     setTestResult(null);
 
-    const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const activeKey = apiKey || getApiKey();
+    if (!activeKey) {
+      setTestResult({ success: false, message: 'Please enter a valid Gemini API Key first.' });
+      setIsTesting(false);
+      return;
+    }
+
+    const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
 
     try {
       const response = await fetch(testUrl, {
@@ -32,13 +43,13 @@ export default function SettingsModal({ onClose }) {
       });
 
       if (response.ok) {
-        setTestResult({ success: true, message: 'Gemini API Key is valid and working!' });
+        setTestResult({ success: true, message: 'Gemini API Key connection successful!' });
       } else {
         const errText = await response.text();
         setTestResult({ success: false, message: `API Error (${response.status}): Key or model invalid.` });
       }
     } catch (e) {
-      setTestResult({ success: false, message: 'Network error trying to contact Gemini API.' });
+      setTestResult({ success: false, message: 'Network error contacting Gemini API endpoint.' });
     } finally {
       setIsTesting(false);
     }
@@ -73,29 +84,63 @@ export default function SettingsModal({ onClose }) {
           
           {/* Gemini API Key Input */}
           <div className="space-y-1">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Gemini API Key (Vision OCR)</label>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder="Enter Gemini API Key..."
-              className="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-800 font-mono"
-            />
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Gemini API Key (Vision OCR & Evaluation)
+              </label>
+              {apiKey && (
+                <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md font-bold">
+                  Active Key Set
+                </span>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showGeminiKey ? 'text' : 'password'}
+                value={apiKey}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder="Enter Gemini API Key..."
+                className="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-sky-500 rounded-xl pl-3.5 pr-10 py-2 text-xs sm:text-sm text-slate-800 font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => setShowGeminiKey(!showGeminiKey)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
+              >
+                {showGeminiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Google Cloud TTS API Key Input */}
           <div className="space-y-1">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-1">
-              <Volume2 className="w-3.5 h-3.5 text-sky-600" />
-              <span>Google Cloud Text-to-Speech API Key (British Accent)</span>
-            </label>
-            <input
-              type="password"
-              value={ttsApiKey}
-              onChange={(e) => setTtsKey(e.target.value)}
-              placeholder="Enter Google Cloud TTS Key..."
-              className="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-800 font-mono"
-            />
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-1">
+                <Volume2 className="w-3.5 h-3.5 text-sky-600" />
+                <span>Google Cloud Text-to-Speech API Key</span>
+              </label>
+              {ttsApiKey && (
+                <span className="text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-md font-bold">
+                  TTS Active
+                </span>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showTtsKey ? 'text' : 'password'}
+                value={ttsApiKey}
+                onChange={(e) => setTtsKey(e.target.value)}
+                placeholder="Enter Google Cloud TTS Key..."
+                className="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-sky-500 rounded-xl pl-3.5 pr-10 py-2 text-xs sm:text-sm text-slate-800 font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => setShowTtsKey(!showTtsKey)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
+              >
+                {showTtsKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Model Selector */}

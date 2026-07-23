@@ -1,10 +1,10 @@
-// Gemini API Configuration & Model Defaults
+// Gemini API & Google Cloud TTS Configuration
 
 const STORAGE_KEY_API_KEY = 'ielts_app_gemini_api_key';
 const STORAGE_KEY_MODEL = 'ielts_app_gemini_model';
 const STORAGE_KEY_TTS_API_KEY = 'ielts_app_tts_api_key';
 
-// Read API keys from environment variables or Settings modal
+// Read API keys from environment variables (.env)
 export const DEFAULT_API_KEY = import.meta.env?.VITE_GEMINI_API_KEY || '';
 export const DEFAULT_TTS_API_KEY = import.meta.env?.VITE_TTS_API_KEY || '';
 
@@ -18,9 +18,10 @@ export const AVAILABLE_MODELS = [
 
 export const getApiKey = () => {
   if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem(STORAGE_KEY_API_KEY) || DEFAULT_API_KEY;
+    const saved = localStorage.getItem(STORAGE_KEY_API_KEY);
+    if (saved && saved.trim()) return saved.trim();
   }
-  return DEFAULT_API_KEY;
+  return import.meta.env?.VITE_GEMINI_API_KEY || DEFAULT_API_KEY || '';
 };
 
 export const setApiKey = (key) => {
@@ -35,9 +36,10 @@ export const setApiKey = (key) => {
 
 export const getTtsApiKey = () => {
   if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || DEFAULT_TTS_API_KEY;
+    const saved = localStorage.getItem(STORAGE_KEY_TTS_API_KEY);
+    if (saved && saved.trim()) return saved.trim();
   }
-  return DEFAULT_TTS_API_KEY;
+  return import.meta.env?.VITE_TTS_API_KEY || DEFAULT_TTS_API_KEY || '';
 };
 
 export const setTtsApiKey = (key) => {
